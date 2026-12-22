@@ -1,0 +1,4 @@
+﻿test_id,test_case,expected,observed,pass_fail,evidence
+T01,"Normal input (reset=0, enable=1, input_a=1, input_b=1; matches practice-data.csv row T08)",1,1,PASS,Simulated via iverilog/vvp (or Vivado); tb_digital_controller_quick.v log shows out=1
+T02,"Missing or empty input (synthetic: reset=0, enable=1, input_a=1, input_b=1'bx)",x (unknown propagated; do not silently substitute 0/1),x,PASS,Synthetic edge case; tb_digital_controller_quick.v log confirms out=x when input_b is unknown
+T03,"Constraint violation / reset override (synthetic: reset=1, enable=1, input_a=1, input_b=1)",0 (reset overrides enable and data inputs),0,PASS,Synthetic edge case; tb_digital_controller_quick.v log confirms out=0 when reset=1
