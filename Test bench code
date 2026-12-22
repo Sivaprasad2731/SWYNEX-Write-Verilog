@@ -1,0 +1,43 @@
+`timescale 1ns / 1ps
+
+module tb_digital_controller_quick;
+reg  reset;
+reg  enable;
+reg  input_a;
+reg  input_b;
+wire out;
+
+digital_controller dut (
+    .reset(reset),
+    .enable(enable),
+    .input_a(input_a),
+    .input_b(input_b),
+    .out(out)
+);
+
+initial begin
+    $display("=== Task 2 Quick Validation Log ===");
+    $display("case_id | reset enable input_a input_b | out | status");
+
+    // T01: Normal input (matches practice-data.csv row T08)
+    reset = 1'b0; enable = 1'b1; input_a = 1'b1; input_b = 1'b1;
+    #10;
+    $display("T01     |   %b      %b       %b       %b   |  %b  | %s",
+             reset, enable, input_a, input_b, out, (out === 1'b1) ? "PASS" : "FAIL");
+
+    // T02: Missing/empty input (synthetic unknown 'x' for input_b)
+    reset = 1'b0; enable = 1'b1; input_a = 1'b1; input_b = 1'bx;
+    #10;
+    $display("T02     |   %b      %b       %b       %b   |  %b  | %s",
+             reset, enable, input_a, input_b, out, (out === 1'bx) ? "PASS (X propagated)" : "FAIL");
+
+    // T03: Constraint violation / reset override check (synthetic)
+    // Reset asserted while enable=1, input_a=1, input_b=1 -> out must be 0
+    reset = 1'b1; enable = 1'b1; input_a = 1'b1; input_b = 1'b1;
+    #10;
+    $display("T03     |   %b      %b       %b       %b   |  %b  | %s",
+             reset, enable, input_a, input_b, out, (out === 1'b0) ? "PASS (reset override)" : "FAIL");
+
+    $finish;
+end
+endmodule
